@@ -5,6 +5,6 @@ return {
   ft = "json",
   keys = {
     { "<leader>cf", "<CMD>ConvertJSONtoLang typescript<CR>", desc = "Convert JSON to TS" },
-    { "<leader>cb", "<CMD>ConvertJSONtoLangBuffer typescript<CR>", desc = "Convert JSON to TS Buffer" },
+    { "<leader>cj", "<CMD>ConvertJSONtoLangBuffer typescript<CR>", desc = "Convert JSON to TS Buffer" },
   },
 }

@@ -16,3 +16,4 @@ test.sh
 *.md
 front/
 /qwe/js-lab/todo
+/vim-practice/fixtures

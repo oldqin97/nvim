@@ -88,6 +88,14 @@ map({ "n", "t" }, "<C-l>", function()
   smart_splits.move_cursor_right()
 end, { desc = "Go to right window or tmux pane" })
 
+-- 清除原生多光标（<C-l> 已被 smart-splits 占用）
+-- <leader>mc 在 LazyVim 中仅 Scala extra 使用，当前配置未启用
+map("n", "<leader>mc", function()
+  local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+  vim.cmd("redraw")
+end, { desc = "Clear multicursors" })
+
 -- vim-visual-multi 多光标操作
 -- local function visual_cursors_with_delay()
 --   vim.cmd('silent! execute "normal! \\<Plug>(VM-Visual-Cursors)"')

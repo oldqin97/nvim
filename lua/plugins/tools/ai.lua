@@ -77,7 +77,7 @@ return {
         function()
           require("sidekick.cli").toggle({ name = "claude" })
         end,
-        mode = { "n", "t", "x" },
+        mode = { "n", "x" },
         desc = "Sidekick Toggle CLI",
       },
       {
@@ -85,7 +85,9 @@ return {
         function()
           require("sidekick.cli").toggle({ name = "claude-r" })
         end,
-        mode = { "n", "t", "x" },
+        -- 不能在 t 模式映射以 <Space>(leader) 开头的键：
+        -- 终端输入空格时 Neovim 会等待 timeoutlen(300ms) 判断是否要补全映射，导致卡顿
+        mode = { "n", "x" },
         desc = "Sidekick Toggle Claude Resume",
       },
       {

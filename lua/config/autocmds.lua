@@ -23,6 +23,37 @@ api.nvim_create_autocmd("ModeChanged", {
   end,
 })
 
+-- 过滤 LSP 诊断：忽略落在 Git 冲突标记上的报错
+-- LSP 会把 <<<<<<< / ||||||| / ======= / >>>>>>> 当作非法语法报错，
+-- 在标记行上产生红色错误诊断；这里在 publishDiagnostics 阶段把它们过滤掉，
+-- 文件其他位置的诊断不受影响。
+local publish_diagnostics = vim.lsp.handlers["textDocument/publishDiagnostics"]
+vim.lsp.handlers["textDocument/publishDiagnostics"] = function(err, result, ctx, config)
+  if not err and result and type(result.diagnostics) == "table" then
+    local bufnr = vim.uri_to_bufnr(result.uri)
+    if api.nvim_buf_is_loaded(bufnr) then
+      local lines = api.nvim_buf_get_lines(bufnr, 0, -1, false)
+      local marker_lines = {}
+      for i, text in ipairs(lines) do
+        if text:match("^%s*([<=>|])%1%1%1%1%1%1") then
+          marker_lines[i - 1] = true
+        end
+      end
+      if next(marker_lines) then
+        result.diagnostics = vim.tbl_filter(function(d)
+          for lnum = d.range.start.line, d.range["end"].line do
+            if marker_lines[lnum] then
+              return false
+            end
+          end
+          return true
+        end, result.diagnostics)
+      end
+    end
+  end
+  return publish_diagnostics(err, result, ctx, config)
+end
+
 -- 诊断信息行高亮：在包含诊断信息的行上添加背景高亮
 local ns_id = api.nvim_create_namespace("diagnostic_line_highlight")
 
@@ -123,13 +154,13 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- Markdown 和 kulala_ui 文件关闭自动换行，其他文件开启 wrap
--- vim.api.nvim_create_autocmd("BufEnter", {
---   pattern = "*",
---   callback = function()
---     if vim.bo.filetype == "markdown" or vim.bo.filetype == "kulala_ui" then
---       vim.wo.wrap = false
---     else
---       vim.wo.wrap = true
---     end
---   end,
--- })
+vim.api.nvim_create_autocmd("BufEnter", {
+  pattern = "*",
+  callback = function()
+    if vim.bo.filetype == "markdown" or vim.bo.filetype == "kulala_ui" then
+      vim.wo.wrap = false
+    else
+      vim.wo.wrap = true
+    end
+  end,
+})

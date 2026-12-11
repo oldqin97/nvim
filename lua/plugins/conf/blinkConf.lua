@@ -255,10 +255,15 @@ return {
         module = "ecolog.integrations.cmp.blink_cmp",
       },
       -- Ripgrep 文本补全：使用 ripgrep 在当前项目中搜索匹配文本作为补全候选项
+      -- 仅在 git 仓库中启用：无 .git 时会回退到 cwd，在超大目录（如 js-lab 4.3G/16 万文件）
+      -- 中每次输入都会全量 rg 扫描，导致严重卡顿
       ripgrep = {
         module = "blink-ripgrep",
         name = "Ripgrep",
         score_offset = 1,
+        enabled = function()
+          return vim.fs.root(0, ".git") ~= nil
+        end,
         opts = {},
       },
     },

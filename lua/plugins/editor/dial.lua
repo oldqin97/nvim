@@ -39,8 +39,16 @@ return {
     -- 序数词循环
     local ordinal_numbers = augend.constant.new({
       elements = {
-        "first", "second", "third", "fourth", "fifth",
-        "sixth", "seventh", "eighth", "ninth", "tenth",
+        "first",
+        "second",
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
       },
       word = false,
       cyclic = true,
@@ -49,8 +57,13 @@ return {
     -- 星期循环
     local weekdays = augend.constant.new({
       elements = {
-        "Monday", "Tuesday", "Wednesday", "Thursday",
-        "Friday", "Saturday", "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
       },
       word = true,
       cyclic = true,
@@ -59,8 +72,18 @@ return {
     -- 月份循环
     local months = augend.constant.new({
       elements = {
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December",
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
       },
       word = true,
       cyclic = true,
