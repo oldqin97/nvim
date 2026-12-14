@@ -30,6 +30,11 @@ return {
         win = {
           layout = "float",
           float = { width = 0.5, height = 0.7 },
+          -- CLI 窗口内的按键（默认 t 模式按键会直接发给终端里的 CLI）
+          keys = {
+            -- 在终端模式下直接按 <C-t> 关闭/切换，无需先 <C-\><C-n> 回到 normal
+            toggle = { "<C-t>", "toggle", mode = "nt", desc = "toggle terminal" },
+          },
         },
         mux = {
           backend = "tmux",

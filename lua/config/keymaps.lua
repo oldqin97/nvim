@@ -96,6 +96,25 @@ map("n", "<leader>mc", function()
   vim.cmd("redraw")
 end, { desc = "Clear multicursors" })
 
+-- g CTRL-A 被 dial 的 g<C-a> 映射占用（lua/plugins/editor/dial.lua），
+-- 这里用 normal! 绕过映射，在每个光标处插入递增编号（\1 即 CTRL-A）；
+-- count 作为起始数字，例如 5<leader>ma 会插入 5、6、7...
+map("n", "<leader>ma", function()
+  local count = vim.v.count
+  vim.cmd("normal! " .. (count > 0 and count or "") .. "g\1")
+end, { desc = "Multicursor counter" })
+
+-- zq{motion} 会按 operator-pending 解析 motion，而 spider 的 o 模式 w 映射
+-- 是 <Cmd> 映射（zq 不支持），导致 zqw / vipzqw 失效。
+-- 用 normal! 绕过映射；Visual 模式下先用 gv 恢复选区
+map("n", "<leader>zw", function()
+  vim.cmd("normal! zqw")
+end, { desc = "Multicursor every word" })
+
+map("x", "<leader>zw", function()
+  vim.cmd("normal! gvzqw")
+end, { desc = "Multicursor every word (visual)" })
+
 -- vim-visual-multi 多光标操作
 -- local function visual_cursors_with_delay()
 --   vim.cmd('silent! execute "normal! \\<Plug>(VM-Visual-Cursors)"')
