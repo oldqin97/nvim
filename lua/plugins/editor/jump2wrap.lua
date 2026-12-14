@@ -12,7 +12,7 @@ return {
         default_tab = "<C-t>", -- 行首时的默认 Tab 动作
         default_shift_tab = "<C-d>",
         enable_backwards = true, -- 启用 Shift-Tab 向后跳出
-        completion = false, -- 补全菜单弹出时不拦截 Tab
+        completion = true, -- 补全菜单弹出时不拦截 Tab
         ignore_beginning = true, -- 光标在闭合符号最左侧时直接跳出
         exclude = {},
         tabouts = {

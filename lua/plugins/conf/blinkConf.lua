@@ -1,3 +1,4 @@
+---@diagnostic disable: cast-local-type
 -- blink.cmp 补全详细配置：按键映射、外观、模糊搜索、签名提示、补全菜单、补全源、命令行补全
 -- local supermaven
 return {
@@ -40,9 +41,10 @@ return {
   },
 
   -- 模糊匹配排序
+  -- 不要用 "exact"：它会把与输入完全相同的词（如别的 buffer 里的 func）无条件排到第一，
+  -- 使 LSP 提供的 function 反而靠后。默认按匹配分数排序，LSP 的 score_offset=100 会生效。
   fuzzy = {
     sorts = {
-      "exact",
       "score",
       "sort_text",
     },
@@ -158,7 +160,7 @@ return {
         name = "Snippets",
         module = "blink.cmp.sources.snippets",
         score_offset = 1,
-        -- 在注释区域不显示代码片段
+        -- 在注释、字符串等字面量内部不显示代码片段
         should_show_items = function(ctx)
           -- cursor 来自 nvim_win_get_cursor: {1-indexed row, 0-indexed col}
           local row = ctx.cursor[1] - 1
@@ -166,17 +168,71 @@ return {
           -- tree-sitter 的节点区间是左闭右开 [start, end)，
           -- 光标在 // 单行注释末尾（EOL）时会落在 comment node 的 end_col 边界外，
           -- 所以往左回退一列确保落在节点内部（col=0 时不退，// 注释从 col=0 开始本身就在节点内）
-          if col > 0 then col = col - 1 end
+          if col > 0 then
+            col = col - 1
+          end
+
+          -- ignore_injections = false：让 Vue/HTML 的 <script>、JSDoc 等注入语言也参与判断
           local ok, node = pcall(vim.treesitter.get_node, {
             bufnr = ctx.bufnr,
             pos = { row, col },
+            ignore_injections = false,
           })
-          if not ok or not node then return true end
-          -- 向上遍历祖先节点，处理 injection（如 JSDoc）等嵌套场景
-          while node do
-            if node:type() == "comment" then return false end
-            node = node:parent()
+
+          -- 字符串节点在各语言中命名不一：string / string_content / string_literal /
+          -- string_fragment / template_string / string_scalar / string_value 等，统一用 string 匹配
+          local extra_string_nodes = {
+            char_literal = true,
+            character_literal = true,
+            rune_literal = true,
+            heredoc_body = true,
+          }
+          -- 字符串插值（`${...}`、f"{...}" 等）内部是代码上下文，应正常显示 snippet
+          local interpolation_nodes = {
+            template_substitution = true,
+            interpolation = true,
+          }
+
+          -- 1) 向上遍历祖先节点，处理 injection（如 JSDoc、Vue 的 <script>）等嵌套场景
+          if ok and node then
+            while node do
+              local type = node:type()
+              if interpolation_nodes[type] then
+                return true
+              end
+              if type:find("comment", 1, true) or type:find("string", 1, true) or extra_string_nodes[type] then
+                return false
+              end
+              node = node:parent()
+            end
           end
+
+          -- 2) 高亮 capture 兜底：部分语法（如 YAML 的 double_quote_scalar）节点名不含 string
+          -- get_captures_at_pos() 自 0.13 起废弃（0.15 移除），改用 get_captures(bufnr, { row, col })：
+          -- 返回的 CaptureInfo 含 row/col/end_row/end_col，可据此取覆盖范围最小的 capture
+          -- 更旧的 Neovim 没有该 API，pcall 失败后跳过这层兜底即可
+          local ok_caps, captures = pcall(vim.treesitter.get_captures, ctx.bufnr, { row, col })
+          if not ok_caps then
+            captures = nil
+          end
+          if captures then
+            -- 只取覆盖范围最小的 capture：插值表达式内部的 @variable 范围比外层 @string 小，
+            -- 因此不会把 `${...}` / f"{...}" 里的代码误判成字符串
+            local best_len, in_literal = math.huge, false
+            for _, cap in ipairs(captures) do
+              local len = cap.end_row and ((cap.end_row - cap.row) * 4096 + (cap.end_col - cap.col)) or 0
+              local literal = cap.capture:find("^string") ~= nil or cap.capture:find("^comment") ~= nil
+              if len < best_len then
+                best_len, in_literal = len, literal
+              elseif len == best_len and literal then
+                in_literal = true
+              end
+            end
+            if in_literal then
+              return false
+            end
+          end
+
           return true
         end,
       },
