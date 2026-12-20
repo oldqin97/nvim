@@ -2,7 +2,6 @@
 return {
   {
     "hedyhli/outline.nvim",
-    event = "LspAttach",
     keys = {
       { "<A-o>", "<cmd>Outline<cr>", desc = "Toggle Outline" },
       { "<leader>cs", false },

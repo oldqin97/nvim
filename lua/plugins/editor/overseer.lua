@@ -1,7 +1,7 @@
 return {
 
   "stevearc/overseer.nvim",
-  lazy = false, -- plugin is self-lazy-loading
+  lazy = true, -- plugin is self-lazy-loading
   cmd = {
     "OverseerOpen",
     "OverseerClose",

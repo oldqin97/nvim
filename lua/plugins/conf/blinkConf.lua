@@ -1,6 +1,8 @@
 ---@diagnostic disable: cast-local-type
 -- blink.cmp 补全详细配置：按键映射、外观、模糊搜索、签名提示、补全菜单、补全源、命令行补全
 -- local supermaven
+-- snippet 候选的 kind 数值（与 blink.cmp.types.CompletionItemKind.Snippet 一致）
+local snippet_kind = vim.lsp.protocol.CompletionItemKind.Snippet
 return {
   -- 补全快捷键映射
   keymaps = {
@@ -41,8 +43,11 @@ return {
   },
 
   -- 模糊匹配排序
-  -- 不要用 "exact"：它会把与输入完全相同的词（如别的 buffer 里的 func）无条件排到第一，
-  -- 使 LSP 提供的 function 反而靠后。默认按匹配分数排序，LSP 的 score_offset=100 会生效。
+  -- 不要全局用 "exact"：它会把任何与输入完全相同的词（如别的 buffer 里的 func）无条件排到第一，
+  -- 使 LSP 提供的 function 反而靠后。这里只用自定义排序把「完全匹配的 snippet」置顶：
+  -- 输入 clg 时 snippet 排第一，输入 func 等普通标识符时仍按分数排序，LSP 的 score_offset=100 生效。
+  -- 注意：snippet 的 exact 必须由 matcher 计算（item.exact 在分数排序前写入），
+  -- 且一旦 sorts 含 Lua 函数，blink 会回退到 Lua 排序而非 Rust 排序。
   fuzzy = {
     sorts = {
       "score",
@@ -137,12 +142,12 @@ return {
       "path",
       "snippets",
       "buffer",
-      "dictionary", -- 使用 rg 搜索字典文件，开销较大，按需启用
+      "dictionary",
       "calc",
       "emoji",
       "crates",
       "omni",
-      "ripgrep", -- 使用 rg 搜索项目文本，开销较大，按需启用
+      "ripgrep",
       "ecolog",
       "css_vars",
     },
@@ -257,6 +262,7 @@ return {
       dictionary = {
         module = "blink-cmp-dictionary",
         name = "Dict",
+        async = true, -- 不阻塞核心补全，结果到达后再追加
         score_offset = -1,
         max_items = 5,
         min_keyword_length = 5,
@@ -281,6 +287,7 @@ return {
       css_vars = {
         name = "css-vars",
         module = "css-vars.blink",
+        async = true, -- 首次扫描项目可能较慢，不阻塞 LSP/路径等核心补全
         kind = "Css",
         opts = {
           search_extensions = { ".js", ".ts", ".jsx", ".tsx", ".css", ".scss", ".less" },
@@ -316,6 +323,7 @@ return {
       ripgrep = {
         module = "blink-ripgrep",
         name = "Ripgrep",
+        async = true, -- 项目文本搜索在后台追加，不阻塞菜单首屏
         score_offset = 1,
         enabled = function()
           return vim.fs.root(0, ".git") ~= nil

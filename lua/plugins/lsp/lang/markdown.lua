@@ -36,6 +36,55 @@
 -- })
 
 return {
+  -- {
+  --   "ice345/markdown-table-wrap.nvim",
+  --   version = "^1", -- compatible stable releases
+  --   ft = { "markdown", "quarto", "rmd", "rmarkdown", "kulala_ui" },
+  --   opts = {
+  --     extra_filetypes = { "kulala_ui" },
+  --   },
+  --   config = function(_, opts)
+  --     local mtw = require("markdown-table-wrap")
+  --     mtw.setup(opts)
+  --
+  --     -- 插件默认跳过浮动窗口的自动预览（避免抢占 LSP hover 等浮窗）。
+  --     -- kulala 使用 float 模式时，在其只读 buffer 内用 inline 模式自动渲染表格：
+  --     -- 不改动 buffer / 窗口，不破坏 kulala 自身的按键和窗口管理。
+  --     local group = vim.api.nvim_create_augroup("KulalaMarkdownTableWrap", { clear = true })
+  --     local pending = {}
+  --     vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+  --       group = group,
+  --       pattern = "*",
+  --       callback = function(args)
+  --         local buf = args.buf
+  --         if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].filetype ~= "kulala_ui" then
+  --           return
+  --         end
+  --         if pending[buf] then
+  --           return
+  --         end
+  --         pending[buf] = true
+  --         vim.schedule(function()
+  --           pending[buf] = nil
+  --           if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].filetype ~= "kulala_ui" then
+  --             return
+  --           end
+  --           local win = vim.fn.win_findbuf(buf)[1]
+  --           if not win then
+  --             return
+  --           end
+  --           vim.api.nvim_win_call(win, function()
+  --             if mtw.get_preview_mode(buf) ~= "inline" then
+  --               mtw.toggle_inline()
+  --             else
+  --               mtw.action("refresh")
+  --             end
+  --           end)
+  --         end)
+  --       end,
+  --     })
+  --   end,
+  -- },
   -- Markdown 列表符号自动续行
   {
     "dkarter/bullets.vim",

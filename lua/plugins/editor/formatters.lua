@@ -4,9 +4,6 @@ return {
   opts = function(_, opts)
     local nls = require("null-ls")
     opts.sources = vim.list_extend(opts.sources or {}, {
-      nls.builtins.formatting.stylua,
-      nls.builtins.formatting.shfmt,
-      nls.builtins.formatting.black,
       nls.builtins.formatting.sql_formatter,
       nls.builtins.formatting.prettier.with({
         filetypes = {

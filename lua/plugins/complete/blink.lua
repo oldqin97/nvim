@@ -18,16 +18,17 @@ return {
       },
       "mikavilpas/blink-ripgrep.nvim",
     },
-    opts = {
-      keymap = require("plugins.conf.blinkConf").keymaps,
-      appearance = require("plugins.conf.blinkConf").appearance,
-      fuzzy = require("plugins.conf.blinkConf").fuzzy,
-      completion = require("plugins.conf.blinkConf").completion,
-      sources = require("plugins.conf.blinkConf").sources,
-      cmdline = require("plugins.conf.blinkConf").cmdline,
-      signature = require("plugins.conf.blinkConf").signature,
-    },
-
-    opts_extend = { "sources.default" },
+    opts = function(_, opts)
+      local blink = require("plugins.conf.blinkConf")
+      return vim.tbl_deep_extend("force", opts, {
+        keymap = blink.keymaps,
+        appearance = blink.appearance,
+        fuzzy = blink.fuzzy,
+        completion = blink.completion,
+        sources = blink.sources,
+        cmdline = blink.cmdline,
+        signature = blink.signature,
+      })
+    end,
   },
 }

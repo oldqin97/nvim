@@ -1,5 +1,14 @@
-local map = LazyVim.safe_keymap_set
-local smart_splits = require("smart-splits")
+local function map(mode, lhs, rhs, opts)
+  opts = opts or {}
+  if opts.silent == nil then
+    opts = vim.tbl_extend("force", opts, { silent = true })
+  end
+  return vim.keymap.set(mode, lhs, rhs, opts)
+end
+
+local function move_split(direction)
+  require("smart-splits")["move_cursor_" .. direction]()
+end
 
 -- 自定义注释行函数：空行追加注释符号，否则切换注释
 local function comment_line()
@@ -73,19 +82,19 @@ map("n", "sj", "<cmd> resize -5<CR>", { desc = "decrease height" })
 
 -- tmux 导航：使用 C-h/j/k/l 在 nvim 窗口和 tmux 面板间移动
 map({ "n", "t" }, "<C-h>", function()
-  smart_splits.move_cursor_left()
+  move_split("left")
 end, { desc = "Go to left window or tmux pane" })
 
 map({ "n", "t" }, "<C-j>", function()
-  smart_splits.move_cursor_down()
+  move_split("down")
 end, { desc = "Go to lower window or tmux pane" })
 
 map({ "n", "t" }, "<C-k>", function()
-  smart_splits.move_cursor_up()
+  move_split("up")
 end, { desc = "Go to upper window or tmux pane" })
 
 map({ "n", "t" }, "<C-l>", function()
-  smart_splits.move_cursor_right()
+  move_split("right")
 end, { desc = "Go to right window or tmux pane" })
 
 -- 清除原生多光标（<C-l> 已被 smart-splits 占用）

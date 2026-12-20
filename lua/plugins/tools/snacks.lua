@@ -1,17 +1,19 @@
 ---@diagnostic disable: undefined-field
 
 -- Snacks.nvim 核心插件配置（picker, scope, indent, dashboard, bigfile, terminal 等）
+local snacks = require("plugins.conf.snacksConf")
+
 return {
   "folke/snacks.nvim",
   priority = 1000,
   lazy = false,
-  keys = require("plugins.conf.snacksConf").keys,
+  keys = snacks.keys,
   opts = {
-    picker = require("plugins.conf.snacksConf").picker,
-    scope = require("plugins.conf.snacksConf").scope,
-    indent = require("plugins.conf.snacksConf").indent,
-    dashboard = require("plugins.conf.snacksConf").dashboard,
-    bigfile = require("plugins.conf.snacksConf").bigfile,
+    picker = snacks.picker,
+    scope = snacks.scope,
+    indent = snacks.indent,
+    dashboard = snacks.dashboard,
+    bigfile = snacks.bigfile,
     explorer = { enabled = true },
     -- 浮动终端
     terminal = {
@@ -40,24 +42,6 @@ return {
     quickfile = { enabled = true },
     statuscolumn = { enabled = false },
     words = { enabled = true },
-    -- toggler = {
-    --   which_key = true, -- integrate with which-key to show enabled/disabled icons and colors
-    --   notify = true, -- show a notification when toggling
-    --   -- icons for enabled/disabled states
-    --   icon = {
-    --     enabled = " ",
-    --     disabled = " ",
-    --   },
-    --   -- colors for enabled/disabled states
-    --   color = {
-    --     enabled = "green",
-    --     disabled = "yellow",
-    --   },
-    --   wk_desc = {
-    --     enabled = "Disable ",
-    --     disabled = "Enable ",
-    --   },
-    -- },
   },
   -- 显式调用 setup 并覆盖 vim.ui.input / vim.ui.select
   -- snacks 原本依赖 UIEnter 事件来设置，但 headless 模式下 UIEnter 不触发
@@ -65,6 +49,7 @@ return {
     require("snacks").setup(opts)
     Snacks.input.enable()
     Snacks.picker.setup()
+    require("plugins.utils.closed_buffers").setup()
   end,
   -- 初始化：注册调试工具、toggle 开关快捷键
   init = function()
@@ -78,19 +63,6 @@ return {
         _G.bt = function()
           Snacks.debug.backtrace()
         end
-        vim.print = _G.dd -- 覆盖 vim.print 使用 snacks 的 inspect
-
-        -- 各种 Toggle 开关映射
-        -- Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>uw")
-        -- Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>uL")
-        -- Snacks.toggle.diagnostics():map("<leader>ud")
-        -- Snacks.toggle.line_number():map("<leader>ul")
-        -- Snacks.toggle
-        --   .option("conceallevel", { off = 0, on = vim.o.conceallevel > 0 and vim.o.conceallevel or 2 })
-        --   :map("<leader>uc")
-        -- Snacks.toggle.treesitter():map("<leader>ut")
-        -- Snacks.toggle.option("background", { off = "light", on = "dark", name = "Dark Background" }):map("<leader>ub")
-        -- Snacks.toggle.inlay_hints():map("<leader>uh")
       end,
     })
   end,

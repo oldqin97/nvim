@@ -1,7 +1,6 @@
 ---@diagnostic disable: assign-type-mismatch, missing-fields
 
 -- Snacks.nvim 全套配置：浏览器、选择器、缩进线、仪表盘、大文件处理
-local Snacks_util = require("plugins.utils.closed_buffers")
 return {
   -- 快捷键映射
   keys = {
@@ -56,13 +55,26 @@ return {
     {
       "<leader>fb",
       function()
-        Snacks_util.closed_buffers()
+        require("plugins.utils.closed_buffers").closed_buffers()
       end,
       desc = "Find Closed Buffers (Root Dir)",
     },
     -- Grep 搜索
-    { "<A-f>", LazyVim.pick("live_grep"), desc = "Grep (Root Dir)" },
-    { "<C-f>", LazyVim.pick("grep_word"), desc = "Visual selection or word (Root Dir)", mode = { "n", "x" } },
+    {
+      "<A-f>",
+      function()
+        LazyVim.pick("live_grep")()
+      end,
+      desc = "Grep (Root Dir)",
+    },
+    {
+      "<C-f>",
+      function()
+        LazyVim.pick("grep_word")()
+      end,
+      desc = "Visual selection or word (Root Dir)",
+      mode = { "n", "x" },
+    },
     -- Buffer 行搜索
     {
       "<leader>sb",
@@ -423,6 +435,10 @@ return {
           },
         },
       },
+      -- 智能查找：只保留当前目录的文件，保留 frecency / cwd 权重排序
+      smart = {
+        multi = { "files" },
+      },
       -- 项目列表配置
       projects = {
         finder = "recent_projects",
@@ -513,7 +529,16 @@ return {
   dashboard = {
     sections = {
       -- 欢迎动画（pokemonsay，追加空行遮挡退出信息）
-      { section = "terminal", cmd = "pokemonsay 'hello'; printf '\n\n\n\n\n\n\n\n'", hl = "header", height = 22, padding = 1, indent = 15, width = 50, random = 200 },
+      {
+        section = "terminal",
+        cmd = "pokemonsay 'hello'; printf '\n\n\n\n\n\n\n\n'",
+        hl = "header",
+        height = 22,
+        padding = 1,
+        indent = 15,
+        width = 50,
+        random = 200,
+      },
       -- 最近文件
       { section = "recent_files", icon = " ", title = "Recent", cwd = true, limit = 3, padding = 1 },
       -- 项目列表

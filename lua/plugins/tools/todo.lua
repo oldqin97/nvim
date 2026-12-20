@@ -18,13 +18,14 @@ return {
 
   opts = {
     keywords = {
-      FIX = { icon = " ", color = "#DC2626", alt = { "FIXME", "BUG", "FIXIT", "ISSUE" } },
-      TODO = { icon = " ", color = "#2563EB" },
-      HACK = { icon = " ", color = "#909399" },
-      WARN = { icon = " ", color = "#FBBF24", alt = { "WARNING" } },
-      PERF = { icon = "󰘵 ", color = "#7C3AED", alt = { "PERFORMANCE", "OPTIMIZE" } },
-      NOTE = { icon = "󱝿 ", color = "#10B981", alt = { "INFO" } },
-      TEST = { icon = "󰤒 ", color = "#FF00FF", alt = { "TESTING", "PASSED", "FAILED" } },
+      -- 统一使用 gruvbox 暖色板
+      FIX = { icon = " ", color = "#fb4934", alt = { "FIXME", "BUG", "FIXIT", "ISSUE" } },
+      TODO = { icon = " ", color = "#fabd2f" },
+      HACK = { icon = " ", color = "#a89984" },
+      WARN = { icon = " ", color = "#fe8019", alt = { "WARNING" } },
+      PERF = { icon = "󰘵 ", color = "#d3869b", alt = { "PERFORMANCE", "OPTIMIZE" } },
+      NOTE = { icon = "󱝿 ", color = "#b8bb26", alt = { "INFO" } },
+      TEST = { icon = "󰤒 ", color = "#8ec07c", alt = { "TESTING", "PASSED", "FAILED" } },
     },
     highlight = {
       keyword = "bg",
