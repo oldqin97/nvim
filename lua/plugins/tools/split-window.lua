@@ -1,5 +1,29 @@
 -- 窗口分割与焦点自动调整
 return {
+  {
+    "nvim-zh/colorful-winsep.nvim",
+    event = { "WinLeave" },
+    opts = {
+      indicator_for_2wins = {
+        -- 默认的弯箭头笔画不在字符格中心，和分隔线对不齐；
+        -- 统一改用居中的粗体直箭头
+        symbols = {
+          -- 分隔线在左（活动窗口在右），箭头向右
+          start_left = "󰜴",
+          end_left = "󰜴",
+          -- 分隔线在右（活动窗口在左），箭头向左
+          start_right = "󰜱",
+          end_right = "󰜱",
+          -- 分隔线在下（活动窗口在上），箭头向上
+          start_down = "󰜷",
+          end_down = "󰜷",
+          -- 分隔线在上（活动窗口在下），箭头向下
+          start_up = "󰜮",
+          end_up = "󰜮",
+        },
+      },
+    },
+  },
   -- {
   --   "nvim-focus/focus.nvim",
   --   event = "VeryLazy",

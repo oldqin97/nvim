@@ -153,11 +153,11 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Markdown 和 kulala_ui 文件关闭自动换行，其他文件开启 wrap
+-- Markdown 文件关闭自动换行，其他文件（含 kulala_ui 响应窗口）开启 wrap
 vim.api.nvim_create_autocmd("BufEnter", {
   pattern = "*",
   callback = function()
-    if vim.bo.filetype == "markdown" or vim.bo.filetype == "kulala_ui" then
+    if vim.bo.filetype == "markdown" then
       vim.wo.wrap = false
     else
       vim.wo.wrap = true

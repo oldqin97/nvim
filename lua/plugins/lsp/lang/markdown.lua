@@ -39,7 +39,7 @@ return {
   -- {
   --   "ice345/markdown-table-wrap.nvim",
   --   version = "^1", -- compatible stable releases
-  --   ft = { "markdown", "quarto", "rmd", "rmarkdown", "kulala_ui" },
+  --   ft = { "kulala_ui" },
   --   opts = {
   --     extra_filetypes = { "kulala_ui" },
   --   },

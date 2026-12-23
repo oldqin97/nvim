@@ -22,12 +22,12 @@ return {
     },
     opts = {
       signs = {
-        add = { text = "▎" },
-        change = { text = "▎" },
-        delete = { text = "" },
-        topdelete = { text = "" },
-        changedelete = { text = "▎" },
-        untracked = { text = "▎" },
+        add = { text = "" }, -- 新增（Octicons diff_added）
+        change = { text = "" }, -- 修改（Octicons diff_modified）
+        delete = { text = "" }, -- 删除（Octicons diff_removed）
+        topdelete = { text = "" }, -- 顶行删除
+        changedelete = { text = "" }, -- 修改+删除（借用 diff_renamed）
+        untracked = { text = "" }, -- 未跟踪（问号）
       },
       numhl = true,
       current_line_blame = true,
