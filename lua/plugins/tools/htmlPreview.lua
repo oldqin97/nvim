@@ -1,25 +1,17 @@
--- HTML 文件浏览器实时预览
+-- HTML 文件浏览器实时预览（纯 Lua，无 Node 进程）
 return {
-  "ray-x/web-tools.nvim",
-  cmd = { "BrowserPreview" },
+  "brianhuster/live-preview.nvim",
+  cmd = { "LivePreview" },
   keys = {
-    { "<leader>hp", ft = "html", "<cmd>BrowserPreview -f --port 9229<CR>", desc = "BrowserPreview" },
-    { "<leader>hs", ft = "html", "<cmd>BrowserStop<CR>", desc = "BrowserStop" },
+    { "<leader>hp", ft = { "html", "markdown", "markdown.mdx" }, "<cmd>LivePreview start<CR>", desc = "HTML/Markdown Live Preview" },
+    { "<leader>hs", ft = { "html", "markdown", "markdown.mdx" }, "<cmd>LivePreview close<CR>", desc = "Stop Live Preview" },
   },
   config = function()
-    require("web-tools").setup({
-      keymaps = {
-        rename = nil,
-        repeat_rename = ".",
-      },
-      hurl = {
-        show_headers = false,
-        floating = false,
-        formatters = {
-          json = { "jq" },
-          html = { "prettier", "--parser", "html" },
-        },
-      },
+    require("livepreview.config").set({
+      port = 9229,
+      address = "127.0.0.1",
+      dynamic_root = true,
+      picker = "snacks.picker",
     })
   end,
 }
