@@ -86,9 +86,11 @@ return {
     },
     angularls = {
       -- 仅在存在 angular.json 时启用
-      root_dir = function(fname)
-        local util = require("lspconfig.util")
-        return util.root_pattern("angular.json")(fname)
+      root_dir = function(bufnr, on_dir)
+        local root = vim.fs.root(bufnr, { "angular.json" })
+        if root then
+          on_dir(root)
+        end
       end,
     },
     -- TypeScript/JavaScript LSP 配置
